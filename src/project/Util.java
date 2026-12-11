@@ -14,12 +14,12 @@ public class Util {
     public static String byte_as_hex(byte b){
         int i=b;
         if(i<0) i+=0x100;
-        return Integer.toString(i, 16).toUpperCase();
+        return leftPad(Integer.toString(i, 16).toUpperCase(), 2, "0");
     }
     public static String short_as_hex(short s){
         int i=s;
         if(i<0) i+=0x10000;
-        return Integer.toString(i, 16).toUpperCase();
+        return leftPad(Integer.toString(i, 16).toUpperCase(), 4, "0");
     }
 
     public static short bytes_as_short(byte hi, byte lo){
@@ -37,5 +37,14 @@ public class Util {
     /// byte to int unsigned
     public static int b2iu(byte value){
         return byte_to_int_unsigned(value);
+    }
+
+    private static String leftPad(String s, int len, String filler){
+        StringBuilder sb = new StringBuilder();
+        sb.append(s);
+        while(sb.length()<len){
+            sb.insert(0, filler);
+        }
+        return sb.toString();
     }
 }

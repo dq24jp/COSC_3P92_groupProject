@@ -30,8 +30,7 @@ public class S19loader {
         if(memtype==TYPE_RAM){}        // RAM
         else if(memtype==TYPE_ROM){}   // ROM
         else{
-            System.out.println("Unknown memory type: "+memtype);
-            return null;
+            throw new IOException("Unknown memory type: \"+memtype");
         }
 
 
@@ -86,5 +85,14 @@ public class S19loader {
             throw new RuntimeException("Error: no S9 line found");
         }
 
+    }
+
+    public void apply(CPU cpu){
+        if(memories!=null)
+            for(MemorySet m: this.memories){
+                cpu.mem.attach(m);
+            }
+        if(startAddress!=null)
+            cpu.R_PC = startAddress.shortValue();
     }
 }

@@ -535,42 +535,42 @@ public record Instruction(byte opcode, Function<CPU, InstructionReturn> execfunc
 
 
             new Instruction(0x97, cpu -> { // STAA DIR
-                cpu.mem.write((short)(cpu.R_IDX + (cpu.fetchNext() & 0xFF)), cpu.R_A);
+                cpu.writeMem((short)(cpu.R_IDX + (cpu.fetchNext() & 0xFF)), cpu.R_A);
                 cpu.update_ZS_flags_from_output(cpu.R_A);
                 cpu.set_flag(CPU.F_O,false);
                 return null;
             }),
 
             new Instruction(0xA7, cpu -> { //STAA IDX
-                cpu.mem.write((short) (cpu.R_IDX + (cpu.fetchNext() & 0xFF)), cpu.R_A);
+                cpu.writeMem((short) (cpu.R_IDX + (cpu.fetchNext() & 0xFF)), cpu.R_A);
                 cpu.update_ZS_flags_from_output(cpu.R_A);
                 cpu.set_flag(CPU.F_O,false);
                 return null;
             }),
 
             new Instruction(0xB7, cpu -> { //STAA EXT
-                cpu.mem.write(Util.b2s(cpu.fetchNext(), cpu.fetchNext()), cpu.R_A);
+                cpu.writeMem(Util.b2s(cpu.fetchNext(), cpu.fetchNext()), cpu.R_A);
                 cpu.update_ZS_flags_from_output(cpu.R_A);
                 cpu.set_flag(CPU.F_O,false);
                 return null;
             }),
 
             new Instruction(0xD7, cpu -> { //STAB DIR
-                cpu.mem.write((short) (cpu.fetchNext() & 0xFF), cpu.R_B);
+                cpu.writeMem((short) (cpu.fetchNext() & 0xFF), cpu.R_B);
                 cpu.update_ZS_flags_from_output(cpu.R_B);
                 cpu.set_flag(CPU.F_O, false);
                 return null;
             }),
 
             new Instruction(0xE7, cpu -> { // STAB IDX
-                cpu.mem.write((short) (cpu.R_IDX + (cpu.fetchNext() & 0xFF)), cpu.R_B);
+                cpu.writeMem((short) (cpu.R_IDX + (cpu.fetchNext() & 0xFF)), cpu.R_B);
                 cpu.update_ZS_flags_from_output(cpu.R_B);
                 cpu.set_flag(CPU.F_O,false);
                 return null;
             }),
 
             new Instruction(0xF7, cpu -> { //STAB EXT
-                cpu.mem.write(Util.b2s(cpu.fetchNext(), cpu.fetchNext()), cpu.R_B);
+                cpu.writeMem(Util.b2s(cpu.fetchNext(), cpu.fetchNext()), cpu.R_B);
                 cpu.update_ZS_flags_from_output(cpu.R_B);
                 cpu.set_flag(CPU.F_O,false);
                 return null;
@@ -611,8 +611,8 @@ public record Instruction(byte opcode, Function<CPU, InstructionReturn> execfunc
 
             new Instruction(0x9F, cpu -> { // STS DIR
                 short addr = (short) (cpu.fetchNext() & 0xFF);
-                cpu.mem.write(addr, (byte) ((cpu.R_SP >> 8) & 0xFF));
-                cpu.mem.write((short) (addr + 1), (byte) (cpu.R_SP & 0xFF));
+                cpu.writeMem(addr, (byte) ((cpu.R_SP >> 8) & 0xFF));
+                cpu.writeMem((short) (addr + 1), (byte) (cpu.R_SP & 0xFF));
                 cpu.set_flag(CPU.F_Z, cpu.R_SP == 0);
                 cpu.set_flag(CPU.F_S, (cpu.R_SP & 0x8000) != 0);
                 cpu.set_flag(CPU.F_O, false);
@@ -620,8 +620,8 @@ public record Instruction(byte opcode, Function<CPU, InstructionReturn> execfunc
             }),
             new Instruction(0xAF, cpu -> { // STS IDX
                 short addr = (short) (cpu.R_IDX + (cpu.fetchNext() & 0xFF));
-                cpu.mem.write(addr, (byte) ((cpu.R_SP >> 8) & 0xFF));
-                cpu.mem.write((short) (addr + 1), (byte) (cpu.R_SP & 0xFF));
+                cpu.writeMem(addr, (byte) ((cpu.R_SP >> 8) & 0xFF));
+                cpu.writeMem((short) (addr + 1), (byte) (cpu.R_SP & 0xFF));
                 cpu.set_flag(CPU.F_Z, cpu.R_SP == 0);
                 cpu.set_flag(CPU.F_S, (cpu.R_SP & 0x8000) != 0);
                 cpu.set_flag(CPU.F_O, false);
@@ -629,8 +629,8 @@ public record Instruction(byte opcode, Function<CPU, InstructionReturn> execfunc
             }),
             new Instruction(0xBF, cpu -> { // STS EXT
                 short addr = Util.b2s(cpu.fetchNext(), cpu.fetchNext());
-                cpu.mem.write(addr, (byte) ((cpu.R_SP >> 8) & 0xFF));
-                cpu.mem.write((short) (addr + 1), (byte) (cpu.R_SP & 0xFF));
+                cpu.writeMem(addr, (byte) ((cpu.R_SP >> 8) & 0xFF));
+                cpu.writeMem((short) (addr + 1), (byte) (cpu.R_SP & 0xFF));
                 cpu.set_flag(CPU.F_Z, cpu.R_SP == 0);
                 cpu.set_flag(CPU.F_S, (cpu.R_SP & 0x8000) != 0);
                 cpu.set_flag(CPU.F_O, false);
@@ -671,8 +671,8 @@ public record Instruction(byte opcode, Function<CPU, InstructionReturn> execfunc
 
             new Instruction(0xDF, cpu -> { // STX DIR
                 short addr = (short) (cpu.fetchNext() & 0xFF);
-                cpu.mem.write(addr, (byte) ((cpu.R_IDX >> 8) & 0xFF));
-                cpu.mem.write((short) (addr + 1), (byte) (cpu.R_IDX & 0xFF));
+                cpu.writeMem(addr, (byte) ((cpu.R_IDX >> 8) & 0xFF));
+                cpu.writeMem((short) (addr + 1), (byte) (cpu.R_IDX & 0xFF));
                 cpu.set_flag(CPU.F_Z, cpu.R_IDX == 0);
                 cpu.set_flag(CPU.F_S, (cpu.R_IDX & 0x8000) != 0);
                 cpu.set_flag(CPU.F_O, false);
@@ -680,8 +680,8 @@ public record Instruction(byte opcode, Function<CPU, InstructionReturn> execfunc
             }),
             new Instruction(0xEF, cpu -> { // STX IDX
                 short addr = (short) (cpu.R_IDX + (cpu.fetchNext() & 0xFF));
-                cpu.mem.write(addr, (byte) ((cpu.R_IDX >> 8) & 0xFF));
-                cpu.mem.write((short) (addr + 1), (byte) (cpu.R_IDX & 0xFF));
+                cpu.writeMem(addr, (byte) ((cpu.R_IDX >> 8) & 0xFF));
+                cpu.writeMem((short) (addr + 1), (byte) (cpu.R_IDX & 0xFF));
                 cpu.set_flag(CPU.F_Z, cpu.R_IDX == 0);
                 cpu.set_flag(CPU.F_S, (cpu.R_IDX & 0x8000) != 0);
                 cpu.set_flag(CPU.F_O, false);
@@ -689,8 +689,8 @@ public record Instruction(byte opcode, Function<CPU, InstructionReturn> execfunc
             }),
             new Instruction(0xFF, cpu -> { // STX EXT
                 short addr = Util.b2s(cpu.fetchNext(), cpu.fetchNext());
-                cpu.mem.write(addr, (byte) ((cpu.R_IDX >> 8) & 0xFF));
-                cpu.mem.write((short) (addr + 1), (byte) (cpu.R_IDX & 0xFF));
+                cpu.writeMem(addr, (byte) ((cpu.R_IDX >> 8) & 0xFF));
+                cpu.writeMem((short) (addr + 1), (byte) (cpu.R_IDX & 0xFF));
                 cpu.set_flag(CPU.F_Z, cpu.R_IDX == 0);
                 cpu.set_flag(CPU.F_S, (cpu.R_IDX & 0x8000) != 0);
                 cpu.set_flag(CPU.F_O, false);
@@ -783,7 +783,7 @@ public record Instruction(byte opcode, Function<CPU, InstructionReturn> execfunc
             }),
             new Instruction(0x6F, cpu -> { // CLR IDX
                 short addr = (short) (cpu.R_IDX + (cpu.fetchNext() & 0xFF));
-                cpu.mem.write(addr, (byte) 0);
+                cpu.writeMem(addr, (byte) 0);
                 cpu.set_flag(CPU.F_S, false);
                 cpu.set_flag(CPU.F_Z, true);
                 cpu.set_flag(CPU.F_O, false);
@@ -792,7 +792,7 @@ public record Instruction(byte opcode, Function<CPU, InstructionReturn> execfunc
             }),
             new Instruction(0x7F, cpu -> { // CLR EXT
                 short addr = Util.b2s(cpu.fetchNext(), cpu.fetchNext());
-                cpu.mem.write(addr, (byte) 0);
+                cpu.writeMem(addr, (byte) 0);
                 cpu.set_flag(CPU.F_S, false);
                 cpu.set_flag(CPU.F_Z, true);
                 cpu.set_flag(CPU.F_O, false);
@@ -820,7 +820,7 @@ public record Instruction(byte opcode, Function<CPU, InstructionReturn> execfunc
             new Instruction(0x60, cpu -> { // NEG IDX
                 short addr = (short) (cpu.R_IDX + (cpu.fetchNext() & 0xFF));
                 byte res = (byte) (-cpu.fetch(addr));
-                cpu.mem.write(addr, res);
+                cpu.writeMem(addr, res);
                 cpu.set_flag(CPU.F_S, res < 0);
                 cpu.set_flag(CPU.F_Z, res == 0);
                 cpu.set_flag(CPU.F_O, res == (byte) 0x80);
@@ -830,7 +830,7 @@ public record Instruction(byte opcode, Function<CPU, InstructionReturn> execfunc
             new Instruction(0x70, cpu -> { // NEG EXT
                 short addr = Util.b2s(cpu.fetchNext(), cpu.fetchNext());
                 byte res = (byte) (-cpu.fetch(addr));
-                cpu.mem.write(addr, res);
+                cpu.writeMem(addr, res);
                 cpu.set_flag(CPU.F_S, res < 0);
                 cpu.set_flag(CPU.F_Z, res == 0);
                 cpu.set_flag(CPU.F_O, res == (byte) 0x80);
@@ -856,7 +856,7 @@ public record Instruction(byte opcode, Function<CPU, InstructionReturn> execfunc
             new Instruction(0x6C, cpu -> { // INC IDX
                 short addr = (short) (cpu.R_IDX + (cpu.fetchNext() & 0xFF));
                 byte res = (byte) (cpu.fetch(addr) + 1);
-                cpu.mem.write(addr, res);
+                cpu.writeMem(addr, res);
                 cpu.set_flag(CPU.F_S, res < 0);
                 cpu.set_flag(CPU.F_Z, res == 0);
                 cpu.set_flag(CPU.F_O, res == (byte) 0x80);
@@ -865,7 +865,7 @@ public record Instruction(byte opcode, Function<CPU, InstructionReturn> execfunc
             new Instruction(0x7C, cpu -> { // INC EXT
                 short addr = Util.b2s(cpu.fetchNext(), cpu.fetchNext());
                 byte res = (byte) (cpu.fetch(addr) + 1);
-                cpu.mem.write(addr, res);
+                cpu.writeMem(addr, res);
                 cpu.set_flag(CPU.F_S, res < 0);
                 cpu.set_flag(CPU.F_Z, res == 0);
                 cpu.set_flag(CPU.F_O, res == (byte) 0x80);
@@ -899,7 +899,7 @@ public record Instruction(byte opcode, Function<CPU, InstructionReturn> execfunc
             new Instruction(0x6A, cpu -> { // DEC IDX
                 short addr = (short) (cpu.R_IDX + (cpu.fetchNext() & 0xFF));
                 byte res = (byte) (cpu.fetch(addr) - 1);
-                cpu.mem.write(addr, res);
+                cpu.writeMem(addr, res);
                 cpu.set_flag(CPU.F_S, res < 0);
                 cpu.set_flag(CPU.F_Z, res == 0);
                 cpu.set_flag(CPU.F_O, res == 0x7F);
@@ -908,7 +908,7 @@ public record Instruction(byte opcode, Function<CPU, InstructionReturn> execfunc
             new Instruction(0x7A, cpu -> { // DEC EXT
                 short addr = Util.b2s(cpu.fetchNext(), cpu.fetchNext());
                 byte res = (byte) (cpu.fetch(addr) - 1);
-                cpu.mem.write(addr, res);
+                cpu.writeMem(addr, res);
                 cpu.set_flag(CPU.F_S, res < 0);
                 cpu.set_flag(CPU.F_Z, res == 0);
                 cpu.set_flag(CPU.F_O, res == 0x7F);
@@ -1639,22 +1639,22 @@ public record Instruction(byte opcode, Function<CPU, InstructionReturn> execfunc
             }),
             new Instruction(0x2A, cpu -> { // BPL
                 byte offset = cpu.fetchNext();
-                if ((cpu.R_S & CPU.F_S) == 0) {
+                if (!cpu.get_flag(CPU.F_S)) {
                     cpu.R_PC = (short) (cpu.R_PC + offset);
                 }
                 return null;
             }),
             new Instruction(0x2B, cpu -> { // BMI
                 byte offset = cpu.fetchNext();
-                if ((cpu.R_S & CPU.F_S) != 0) {
+                if (cpu.get_flag(CPU.F_S)) {
                     cpu.R_PC = (short) (cpu.R_PC + offset);
                 }
                 return null;
             }),
             new Instruction(0x2C, cpu -> { // BGE
                 byte offset = cpu.fetchNext();
-                boolean s = (cpu.R_S & CPU.F_S) != 0;
-                boolean o = (cpu.R_S & CPU.F_O) != 0;
+                boolean s = !cpu.get_flag(CPU.F_S);
+                boolean o = !cpu.get_flag(CPU.F_O);
                 if (s == o) {
                     cpu.R_PC = (short) (cpu.R_PC + offset);
                 }
@@ -1662,8 +1662,8 @@ public record Instruction(byte opcode, Function<CPU, InstructionReturn> execfunc
             }),
             new Instruction(0x2D, cpu -> { // BLT
                 byte offset = cpu.fetchNext();
-                boolean s = (cpu.R_S & CPU.F_S) != 0;
-                boolean o = (cpu.R_S & CPU.F_O) != 0;
+                boolean s = !cpu.get_flag(CPU.F_S);
+                boolean o = !cpu.get_flag(CPU.F_O);
                 if (s != o) {
                     cpu.R_PC = (short) (cpu.R_PC + offset);
                 }
@@ -1731,15 +1731,7 @@ public record Instruction(byte opcode, Function<CPU, InstructionReturn> execfunc
             new Instruction(0x01, cpu -> null), // NOP
             new Instruction(0x3E, cpu -> new InstructionReturn(true)), // WAI
             new Instruction(0x3F, cpu -> { // SWI
-                cpu.push_to_stack((byte) (cpu.R_PC & 0xFF));
-                cpu.push_to_stack((byte) ((cpu.R_PC >> 8) & 0xFF));
-                cpu.push_to_stack((byte) (cpu.R_IDX & 0xFF));
-                cpu.push_to_stack((byte) ((cpu.R_IDX >> 8) & 0xFF));
-                cpu.push_to_stack(cpu.R_A);
-                cpu.push_to_stack(cpu.R_B);
-                cpu.push_to_stack(cpu.R_S);
-                cpu.set_flag(CPU.F_I, true);
-                cpu.R_PC = Util.b2s(cpu.fetch((short) 0xFFFA), cpu.fetch((short) 0xFFFB));
+                cpu.interrupt(CPU.I_SWI);
                 return null;
             }),
             new Instruction(0x3B, cpu -> { // RTI

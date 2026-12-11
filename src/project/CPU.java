@@ -7,6 +7,18 @@ import java.util.Collection;
 import java.util.List;
 
 public class CPU extends Hookable<String, CPU>{
+    // ////////// //
+    // INTERRUPTS //
+    // ////////// //
+    /// IRQ vector address
+    public static final short I_IRQ = (short) 0xFFF8;
+    /// SWI vector address
+    public static final short I_SWI = (short) 0xFFFA;
+    /// NMI vector address
+    public static final short I_NMI = (short) 0xFFFC;
+    /// RESET vector address
+    public static final short I_RES = (short) 0xFFFE;
+
     // ///////// //
     // REGISTERS //
     // ///////// //
@@ -27,17 +39,17 @@ public class CPU extends Hookable<String, CPU>{
     //   FLAGS   //
     // ///////// //
     /// Carry flag
-    static final byte F_C = 0x01;
+    public static final byte F_C = 0x01;
     /// Overflow flag
-    static final byte F_O = 0x02;
+    public static final byte F_O = 0x02;
     /// Zero flag
-    static final byte F_Z = 0x04;
+    public static final byte F_Z = 0x04;
     /// Sign flag (1=negative, 0=positive)
-    static final byte F_S = 0x08;
+    public static final byte F_S = 0x08;
     /// Interrupt flag
-    static final byte F_I = 0x10;
+    public static final byte F_I = 0x10;
     /// Adjacent carry flag
-    static final byte F_A = 0x20;
+    public static final byte F_A = 0x20;
 
     /// list of instructions
     public List<Instruction> instructions = new ArrayList<>();
@@ -54,6 +66,9 @@ public class CPU extends Hookable<String, CPU>{
     /// executes next instruction
     public InstructionReturn step(){
         byte opcode = this.fetchNext();
+        this.run_hooks("pre_step", this);
+//        System.out.println("executing "+Util.byte_as_hex(opcode)+" at "+Util.short_as_hex(this.R_PC));
+
 
         try {
             for (Instruction i : instructions) {
@@ -70,7 +85,7 @@ public class CPU extends Hookable<String, CPU>{
             System.out.println("AAAHHH error in instruction!!!! 0x"+Util.byte_as_hex(opcode));
             throw new RuntimeException(e);
         }
-        System.out.println("AAAHHH unknown instruction: 0x"+Util.byte_as_hex(opcode)+" at memory address 0x"+Integer.toString(R_PC-1, 16));
+//        System.out.println("AAAHHH unknown instruction: 0x"+Util.byte_as_hex(opcode)+" at memory address 0x"+Integer.toString(R_PC-1, 16));
         return new InstructionReturn(true);
     }
 
@@ -109,6 +124,8 @@ public class CPU extends Hookable<String, CPU>{
     }
 
     void writeMem(short address, byte data){
+        this.run_hooks("on_write", this);
+//        System.out.println("writing '"+Util.byte_as_hex(data)+"' to address 0x"+Util.short_as_hex(address));
         mem.write(address, data);
     }
 
@@ -121,11 +138,11 @@ public class CPU extends Hookable<String, CPU>{
         this.mem.write(this.R_SP--, b); // stack grows downwards
     }
     byte pop_from_stack(){
-        return this.mem.read(--this.R_SP);
+        return this.fetch(--this.R_SP);
     }
 
     /// gets the flag from status register
-    boolean get_flag(byte flag){
+    public boolean get_flag(byte flag){
         return (this.R_S & flag)!=0;
     }
 
@@ -144,6 +161,24 @@ public class CPU extends Hookable<String, CPU>{
         this.set_flag(F_C, output<-128 || output>127);
         this.set_flag(F_S, output<0);
         this.set_flag(F_Z, output==0);
+    }
+
+
+    public void interrupt(short vector_address){
+        push_to_stack((byte) (R_PC & 0xFF));
+        push_to_stack((byte) ((R_PC >> 8) & 0xFF));
+        push_to_stack((byte) (R_IDX & 0xFF));
+        push_to_stack((byte) ((R_IDX >> 8) & 0xFF));
+        push_to_stack(R_A);
+        push_to_stack(R_B);
+        push_to_stack(R_S);
+        set_flag(CPU.F_I, true);
+        R_PC = Util.b2s(fetch(vector_address), fetch((short)(vector_address+1)));
+
+    }
+
+    public short get_address(){
+        return R_PC;
     }
 
 }
