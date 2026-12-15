@@ -22,7 +22,8 @@ public class ROM implements MemorySet{
 
     @Override
     public boolean isMe(int address) {
-        return address>=this.baseAddress && address<this.baseAddress+this.mem.length;
+        int a = address & 0xFFFF;
+        return a >= this.baseAddress && a < this.baseAddress + this.mem.length;
     }
 
     @Override
@@ -33,6 +34,6 @@ public class ROM implements MemorySet{
     @Override
     public Byte read(int address) {
         if(!isMe(address)) return null;
-        return this.mem[address-this.baseAddress];
+        return this.mem[(address & 0xFFFF) - this.baseAddress];
     }
 }

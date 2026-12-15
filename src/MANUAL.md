@@ -38,3 +38,14 @@ Commands to test the example s19s:
 
 This outputs a result of 37 (0x25).
 
+
+# using the s10 files
+
+1. sum_iterative.s19 & sum_recursive.s19 
+- first input the number of values you are going to add, then input the values and the sum wil be displayed
+
+2. counter
+- counts up to 20 then back to 0
+
+3. clock
+- is a clock 

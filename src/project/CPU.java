@@ -138,7 +138,7 @@ public class CPU extends Hookable<String, CPU>{
         this.mem.write(this.R_SP--, b); // stack grows downwards
     }
     byte pop_from_stack(){
-        return this.fetch(--this.R_SP);
+        return this.fetch(++this.R_SP);
     }
 
     /// gets the flag from status register
@@ -149,7 +149,7 @@ public class CPU extends Hookable<String, CPU>{
 
     /// sets the relevant flag bit to value
     void set_flag(byte flag, boolean value){
-        this.R_S = (byte)((this.R_S & flag) | (value?flag:0));
+        this.R_S = (byte)((this.R_S & ~flag) | (value?flag:0));
     }
     /// sets flag bit to true
     void set_flag(byte flag){

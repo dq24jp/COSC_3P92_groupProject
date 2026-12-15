@@ -28,6 +28,7 @@ public class CompGUI implements ActionListener{
     InputAdaptor textInputAdaptor = new InputAdaptor((short)0xD001);
 
     InputAdaptor kpInputAdaptor = new InputAdaptor((short)0xC001);
+    int keyReleaseDelay = 0;              
     int sevenSegBaseAddr = 0xC100;
 
     public CompGUI() throws IOException {
@@ -46,7 +47,7 @@ public class CompGUI implements ActionListener{
                 boolean isPressed = b.getModel().isPressed();
                 if (!isPressed) {
                     // Fires whenever the button is no longer in the pressed state
-                    kpInputAdaptor.value = (byte)0xFF;
+                    keyReleaseDelay = 5;
                 }
             });
 
@@ -62,17 +63,26 @@ public class CompGUI implements ActionListener{
         frame.add(keypad);
 
         sevens = new SevenSegComponent[]{
-                new SevenSegComponent((short) (sevenSegBaseAddr+0), 580, 0),
-                new SevenSegComponent((short) (sevenSegBaseAddr+1), 280, 0),
-                new SevenSegComponent((short) (sevenSegBaseAddr+2), 480, 0),
+                new SevenSegComponent((short) (sevenSegBaseAddr+0),  80, 0),
+                new SevenSegComponent((short) (sevenSegBaseAddr+1), 180, 0),
+                new SevenSegComponent((short) (sevenSegBaseAddr+2), 280, 0),
                 new SevenSegComponent((short) (sevenSegBaseAddr+3), 380, 0),
-                new SevenSegComponent((short) (sevenSegBaseAddr+4), 180, 0),
-                new SevenSegComponent((short) (sevenSegBaseAddr+5),  80, 0),
+                new SevenSegComponent((short) (sevenSegBaseAddr+4), 480, 0),
+                new SevenSegComponent((short) (sevenSegBaseAddr+5), 580, 0),
         };
         for(SevenSegComponent s: sevens){
             cpu.mem.attach(s);
             frame.add(s.p);
         }
+
+        // load button
+        JButton loadButton = new JButton("Load Program");
+        loadButton.setBounds(450, 200, 200, 35);
+        loadButton.setActionCommand("LOAD");
+        loadButton.addActionListener(this);
+
+        frame.add(loadButton);
+
 
         tCount = new JTextArea("DEBUG DATA:\n-1", 1, 80);
         tCount.setBounds(50, 300, 200, 70);
@@ -127,6 +137,13 @@ public class CompGUI implements ActionListener{
 
         // execution loop
         Timer timer = new Timer(msPerTick, e -> {
+            if (keyReleaseDelay > 0) {
+                keyReleaseDelay--;
+
+                if (keyReleaseDelay == 0) {
+                    kpInputAdaptor.value = (byte) 0xFF;
+                }
+            }
             if(!running) return;
 
             tickCount++;
@@ -173,6 +190,10 @@ public class CompGUI implements ActionListener{
         if(command.equals("START")){
             running=true;
         }
+        if(command.equals("LOAD")){
+            loadProgram();
+            return;
+        }
     }
 
     public void updateUI(){
@@ -187,11 +208,11 @@ public class CompGUI implements ActionListener{
         cpu.addISA(Instruction.M6800_ISA);
 
         // load monitor rom
-        S19loader loader = S19loader.load("./monitor_rom.s19", S19loader.TYPE_ROM);
+        S19loader loader = S19loader.load("src/monitor_rom.s19", S19loader.TYPE_ROM);
         loader.apply(cpu);
 
         // load monitor ram
-        loader = S19loader.load("./monitor_ram.s19", S19loader.TYPE_RAM);
+        loader = S19loader.load("src/monitor_ram.s19", S19loader.TYPE_RAM);
         loader.apply(cpu);
 
         cpu.mem.attach(kpInputAdaptor);
@@ -218,6 +239,32 @@ public class CompGUI implements ActionListener{
         }
     }
 
+    private void loadProgram() {
+        JFileChooser chooser = new JFileChooser("src");
+
+        chooser.setDialogTitle("Select S19 Program");
+
+        int result = chooser.showOpenDialog(frame);
+
+        if(result == JFileChooser.APPROVE_OPTION) {
+            try {
+                String filename = chooser.getSelectedFile().getAbsolutePath();
+
+                S19loader loader = S19loader.load(
+                        filename,
+                        S19loader.TYPE_RAM
+                );
+
+                loader.apply(cpu);
+
+            } catch(IOException ex) {
+                JOptionPane.showMessageDialog(
+                        frame,
+                        "Error loading program: " + ex.getMessage()
+                );
+            }
+        }
+    }
 
 
 

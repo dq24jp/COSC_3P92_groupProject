@@ -23,7 +23,7 @@ public class Util {
     }
 
     public static short bytes_as_short(byte hi, byte lo){
-        return (short)((hi<<8) | lo);
+        return (short)(((hi & 0xFF) << 8) | (lo & 0xFF));
     }
     public static short b2s(byte hi, byte lo){
         return bytes_as_short(hi, lo);
