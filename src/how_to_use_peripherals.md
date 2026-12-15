@@ -24,7 +24,7 @@
   - write ascii value to 0xD100 to add character to internal buffer
   - write anything to 0xD101 to flush buffer (replace current output with buffer & empty buffer)
 
-## Example code in monitor_rom.s19
+## Example code in (old) monitor_rom.s19
 - sets IRQ to be at the start
 - reads value from character input
 - writes that character to char output buffer
