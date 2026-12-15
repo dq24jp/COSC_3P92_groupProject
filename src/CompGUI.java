@@ -15,7 +15,7 @@ public class CompGUI implements ActionListener{
 
     boolean running=true;
 
-    public static int ticksPerStep = 5;
+    public static int ticksPerStep = 1000;
     public static int msPerTick = 20;
 
     JFrame frame;
@@ -91,7 +91,7 @@ public class CompGUI implements ActionListener{
 
         // text output
         textOutput = new JTextArea("<placeholder>");
-        textOutput.setBounds(50,150,200,50);
+        textOutput.setBounds(50,150,300,50);
         textOutput.setFont(textOutput.getFont().deriveFont(30f));
         textOutput.setEditable(false);
         frame.add(textOutput);
@@ -170,10 +170,10 @@ public class CompGUI implements ActionListener{
         String command = e.getActionCommand();
 
         if(command.charAt(0)=='K'){
-            // char
             char c = command.charAt(1);
             String s = "0123456789ABCDEF";
             int i = s.indexOf(c);
+            System.out.println(i);
             this.keypad_input(i);
             return;
         }

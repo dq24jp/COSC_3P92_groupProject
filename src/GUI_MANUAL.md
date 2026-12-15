@@ -10,8 +10,16 @@
 - counter
   - press any keypad button to start the counter.
 - Iterative, Recursive sums
-  - TODO
+  - Press A to start
+  - Press the number of values to add
+  - Press that number of digits
+  - It adds them up
 - Custom IO demonstration 1 (input, output)
-  - TODO
-- Custom IO demonstration 2 (multiple behaviours)
-  - TODO
+  - press A to start
+  - type something
+  - press enter
+  - it displays in the text field
+- Custom IO demonstration 2 (multiple behaviours) `space_counter.s19`
+  - press A to start
+  - it counts up
+  - press space to restart the counter
