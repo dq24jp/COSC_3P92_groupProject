@@ -70,6 +70,7 @@ P2      ADDA #10           * undo the last subtraction: A = ones digit, B = tens
 
 FLUSH   LDAA $0030        
         STAA $C100
+        LDAA $0031       
         STAA $C101
         LDAA $0032       
         STAA $C102
